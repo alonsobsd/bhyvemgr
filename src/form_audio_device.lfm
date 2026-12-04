@@ -1,14 +1,14 @@
 object FormAudioDevice: TFormAudioDevice
-  Left = 752
+  Left = 1106
   Height = 193
-  Top = 446
+  Top = 621
   Width = 345
   BorderStyle = bsSingle
   Caption = 'Audio device'
   ClientHeight = 193
   ClientWidth = 345
   Position = poMainFormCenter
-  LCLVersion = '4.6.0.0'
+  LCLVersion = '4.8.0.0'
   object GroupBox1: TGroupBox
     Left = 8
     Height = 120

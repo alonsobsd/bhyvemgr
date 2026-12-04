@@ -235,6 +235,10 @@ begin
   PopupMenu.Items.Add(PopupMenuItem);
 
   PopupMenuItem:=TMenuItem.Create(PopupMenu);
+  PopupMenuItem.Caption:='Rename virtual machine';
+  PopupMenu.Items.Add(PopupMenuItem);
+
+  PopupMenuItem:=TMenuItem.Create(PopupMenu);
   PopupMenuItem.Caption:=popup_remove_vm;
   PopupMenu.Items.Add(PopupMenuItem);
 
@@ -382,6 +386,9 @@ begin
   { Index 11 }
   Image.Picture.LoadFromFile(DatadirPath+'images/menu/snapshot.png');
   ActionList.Add(Image.Picture.Bitmap, nil);
+  { Index 12 }
+  Image.Picture.LoadFromFile(DatadirPath+'images/menu/rename.png');
+  ActionList.Add(Image.Picture.Bitmap, nil);
 
   Image.Free;
 end;
@@ -481,6 +488,12 @@ begin
   SystemList.Add(Image.Picture.Bitmap, nil);
   { Index 27 }
   Image.Picture.LoadFromFile(DatadirPath+'images/systems/haiku.png');
+  SystemList.Add(Image.Picture.Bitmap, nil);
+  { Index 28 }
+  Image.Picture.LoadFromFile(DatadirPath+'images/systems/omnios.png');
+  SystemList.Add(Image.Picture.Bitmap, nil);
+  { Index 29 }
+  Image.Picture.LoadFromFile(DatadirPath+'images/systems/mabox.png');
   SystemList.Add(Image.Picture.Bitmap, nil);
 
   Image.Free;
@@ -745,12 +758,14 @@ begin
       combo.AddItem('Debian 13.x', TObject(2));
       combo.AddItem('Devuan 6.x', TObject(26));
       combo.AddItem('EndeavourOS 2026.x', TObject(17));
-      combo.AddItem('Fedora 44.x', TObject(4));
+      combo.AddItem('Fedora 45.x', TObject(4));
       combo.AddItem('Kali Linux 2026.x', TObject(18));
       combo.AddItem('Linux Mint 22.x', TObject(22));
+      combo.AddItem('Mabox 26.x', TObject(29));
       combo.AddItem('Manjaro 26.x', TObject(19));
       combo.AddItem('Parrot 7.x', TObject(20));
       combo.AddItem('Pop! OS 24.x', TObject(21));
+      combo.AddItem('Pop! OS 26.x', TObject(21));
       combo.AddItem('Rockylinux 8.x', TObject(10));
       combo.AddItem('Rockylinux 9.x', TObject(10));
       combo.AddItem('Rockylinux 10.x', TObject(10));
@@ -772,6 +787,7 @@ begin
   'Other':
     begin
       combo.AddItem('Haiku', TObject(27));
+      combo.AddItem('OmniOS', TObject(28));
       combo.AddItem('Other', TObject(9));
     end;
   end;

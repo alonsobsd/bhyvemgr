@@ -1,14 +1,14 @@
 object FormConsoleDevice: TFormConsoleDevice
-  Left = 694
+  Left = 1106
   Height = 220
-  Top = 448
+  Top = 607
   Width = 345
   BorderStyle = bsSingle
   Caption = 'Console device'
   ClientHeight = 220
   ClientWidth = 345
   Position = poMainFormCenter
-  LCLVersion = '4.6.0.0'
+  LCLVersion = '4.8.0.0'
   object GroupBox1: TGroupBox
     Left = 8
     Height = 144
@@ -30,7 +30,7 @@ object FormConsoleDevice: TFormConsoleDevice
       Height = 32
       Top = 8
       Width = 213
-      ItemHeight = 30
+      ItemHeight = 31
       ReadOnly = True
       TabOrder = 0
     end

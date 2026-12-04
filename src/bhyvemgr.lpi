@@ -301,6 +301,13 @@
         <HasResources Value="True"/>
         <ResourceBaseClass Value="Form"/>
       </Unit>
+      <Unit>
+        <Filename Value="form_vm_rename.pas"/>
+        <IsPartOfProject Value="True"/>
+        <ComponentName Value="FormVmRename"/>
+        <HasResources Value="True"/>
+        <ResourceBaseClass Value="Form"/>
+      </Unit>
     </Units>
   </ProjectOptions>
   <CompilerOptions>

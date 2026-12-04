@@ -1,7 +1,7 @@
 object FormBhyveManager: TFormBhyveManager
-  Left = 775
+  Left = 868
   Height = 619
-  Top = 306
+  Top = 408
   Width = 820
   BorderStyle = bsSingle
   Caption = 'Bhyve Manager - FreeBSD'
@@ -991,7 +991,7 @@ object FormBhyveManager: TFormBhyveManager
     Height = 32
     Top = 16
     Width = 72
-    ItemHeight = 24
+    ItemHeight = 25
     Style = csDropDownList
     TabOrder = 0
     OnChange = ComboBoxLanguageChange

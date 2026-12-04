@@ -77,6 +77,7 @@ type
     procedure EditDevice(Sender: TObject);
     procedure EditVirtualMachineInfo(Sender: TObject);
     procedure PacketFilterRulesVm(Sender: TObject);
+    procedure OpenFormVmRename(Sender: TObject);
     procedure RemoveDevice(Sender: TObject);
     procedure RemoteDesktopProtocolVm(Sender: TObject);
     procedure RestoreStorageSnapshot(Sender: TObject);
@@ -91,6 +92,7 @@ type
     procedure SaveShareFolderDevice(Sender: TObject);
     procedure SaveStorageDevice(Sender: TObject);
     procedure SaveVirtualMachineInfoClick(Sender: TObject);
+    procedure SaveVirtualMachineNameClick(Sender: TObject);
     procedure SpeedButtonReloadVmConfigClick(Sender: TObject);
     procedure SpeedButtonRemoveVmClick(Sender: TObject);
     procedure SpeedButtonStartVmClick(Sender: TObject);
@@ -160,7 +162,6 @@ var
   NetworkDeviceList : TStringList;
   DevicesList : TStringList;
   TmpDevicesStringList : TStringList;
-  NodeIndex : Integer;
   DiskFile : String;
   TotalSize : Int64;
 
@@ -172,8 +173,8 @@ uses
   form_about, form_audio_device, form_change_value, form_console_device, form_display_device,
   form_hostbridge_device, form_input_device, form_lpc_device, form_network_device, form_passthru_device,
   form_rdp_connection, form_share_folder_device, form_storage_device, form_settings, form_vm_create,
-  form_vm_info, form_packet_filter_rules, form_storage_snapshots, unit_configuration, unit_global,
-  unit_util, unit_language, Clipbrd, LazLogger;
+  form_vm_info, form_vm_rename, form_packet_filter_rules, form_storage_snapshots, unit_configuration,
+  unit_global, unit_util, unit_language, Clipbrd, LazLogger;
 
 { TFormBhyveManager }
 
@@ -195,9 +196,12 @@ begin
   FormChangeValue:= TFormChangeValue.Create(FormBhyveManager);
   FormVMCreate:=TFormVmCreate.Create(FormBhyveManager);
   FormVmInfo:=TFormVmInfo.Create(FormBhyveManager);
+  FormVmRename:=TFormVmRename.Create(FormBhyveManager);
   FormRdpConnection:=TFormRdpConnection.Create(FormBhyveManager);
   FormPacketFilterRules:=TFormPacketFilterRules.Create(FormBhyveManager);
   FormStorageSnapshot:=TFormStorageSnapshot.Create(FormBhyveManager);
+
+  FormVmRename.BitBtnSave.OnClick:=@SaveVirtualMachineNameClick;
 
   SettingsPageControl.TabIndex:=0;
 
@@ -229,25 +233,31 @@ begin
   // Virtual Machine Popup Menu - Add, Modify and Remove
   VirtualMachinesPopup.PopupMenu.Items[0].ImageIndex:=0;
   VirtualMachinesPopup.PopupMenu.Items[1].ImageIndex:=1;
-  VirtualMachinesPopup.PopupMenu.Items[2].ImageIndex:=2;
-  VirtualMachinesPopup.PopupMenu.Items[3].ImageIndex:=3;
-  VirtualMachinesPopup.PopupMenu.Items[4].ImageIndex:=10;
-  VirtualMachinesPopup.PopupMenu.Items[6].ImageIndex:=8;
-  VirtualMachinesPopup.PopupMenu.Items[7].ImageIndex:=7;
-  VirtualMachinesPopup.PopupMenu.Items[8].ImageIndex:=9;
+  VirtualMachinesPopup.PopupMenu.Items[2].ImageIndex:=12;
+  VirtualMachinesPopup.PopupMenu.Items[3].ImageIndex:=2;
+  VirtualMachinesPopup.PopupMenu.Items[4].ImageIndex:=3;
+  VirtualMachinesPopup.PopupMenu.Items[5].ImageIndex:=10;
+  // Line
+  VirtualMachinesPopup.PopupMenu.Items[7].ImageIndex:=8;
+  VirtualMachinesPopup.PopupMenu.Items[8].ImageIndex:=7;
   VirtualMachinesPopup.PopupMenu.Items[9].ImageIndex:=9;
-  VirtualMachinesPopup.PopupMenu.Items[11].ImageIndex:=11;
+  VirtualMachinesPopup.PopupMenu.Items[10].ImageIndex:=9;
+  // Line
+  VirtualMachinesPopup.PopupMenu.Items[12].ImageIndex:=11;
 
   VirtualMachinesPopup.PopupMenu.Items[0].OnClick:=@SpeedButtonAddVmClick;
   VirtualMachinesPopup.PopupMenu.Items[1].OnClick:=@EditVirtualMachineInfo;
-  VirtualMachinesPopup.PopupMenu.Items[2].OnClick:=@SpeedButtonRemoveVmClick;
-  VirtualMachinesPopup.PopupMenu.Items[3].OnClick:=@RemoteDesktopProtocolVm;
-  VirtualMachinesPopup.PopupMenu.Items[4].OnClick:=@PacketFilterRulesVm;
-  VirtualMachinesPopup.PopupMenu.Items[6].OnClick:=@CopyVmNameClick;
-  VirtualMachinesPopup.PopupMenu.Items[7].OnClick:=@CopyComCommandClick;
-  VirtualMachinesPopup.PopupMenu.Items[8].OnClick:=@CopyIpv4AddressClick;
-  VirtualMachinesPopup.PopupMenu.Items[9].OnClick:=@CopyIpv6AddressClick;
-  VirtualMachinesPopup.PopupMenu.Items[11].OnClick:=@StorageSnapshotClick;
+  VirtualMachinesPopup.PopupMenu.Items[2].OnClick:=@OpenFormVmRename;
+  VirtualMachinesPopup.PopupMenu.Items[3].OnClick:=@SpeedButtonRemoveVmClick;
+  VirtualMachinesPopup.PopupMenu.Items[4].OnClick:=@RemoteDesktopProtocolVm;
+  VirtualMachinesPopup.PopupMenu.Items[5].OnClick:=@PacketFilterRulesVm;
+  // Line
+  VirtualMachinesPopup.PopupMenu.Items[7].OnClick:=@CopyVmNameClick;
+  VirtualMachinesPopup.PopupMenu.Items[8].OnClick:=@CopyComCommandClick;
+  VirtualMachinesPopup.PopupMenu.Items[9].OnClick:=@CopyIpv4AddressClick;
+  VirtualMachinesPopup.PopupMenu.Items[10].OnClick:=@CopyIpv6AddressClick;
+  // Line
+  VirtualMachinesPopup.PopupMenu.Items[12].OnClick:=@StorageSnapshotClick;
 
   // Devices Popup Menu
   DevicesPopup:= TDevicesPopupMenu.Create(FormBhyveManager);
@@ -1271,87 +1281,74 @@ var
   Node : TTreeNode;
   {$endif}
 begin
-  if GlobalSettingTypeList.Values[extractVarName(GlobalSettingsTreeView.Selected.Text)] = 'Boolean' then
+  SettingName:=extractVarName(GlobalSettingsTreeView.Selected.Text);
+
+  FormChangeValue.NodeIndex:=GlobalSettingsTreeView.Selected.AbsoluteIndex;
+  FormChangeValue.NodeEntry:=GlobalSettingsTreeView.Selected.Text;
+  FormChangeValue.SettingType:=SettingName;
+
+  if GlobalSettingTypeList.Values[extractVarName(FormChangeValue.NodeEntry)] = 'Boolean' then
   begin
-    SettingName:=extractVarName(GlobalSettingsTreeView.Selected.Text);
-    NodeIndex:=GlobalSettingsTreeView.Selected.AbsoluteIndex;
     FormChangeValue.ShowComboBox();
     FormChangeValue.ComboBoxValue.Clear;
-    FormChangeValue.SettingType:=SettingName;
     FillComboBooleanType(FormChangeValue.ComboBoxValue);
-    FormChangeValue.ComboBoxValue.ItemIndex:=FormChangeValue.ComboBoxValue.Items.IndexOf(extractVarValue(GlobalSettingsTreeView.Selected.Text));
-    FormChangeValue.Caption:=extractVarName(GlobalSettingsTreeView.Selected.Text);
+    FormChangeValue.ComboBoxValue.ItemIndex:=FormChangeValue.ComboBoxValue.Items.IndexOf(extractVarValue(FormChangeValue.NodeEntry));
+    FormChangeValue.Caption:=extractVarName(FormChangeValue.NodeEntry);
     FormChangeValue.BitBtnSave.OnClick:=@GlobalChangeValue;
     FormChangeValue.Visible:=True;
   end;
 
-  if GlobalSettingTypeList.Values[extractVarName(GlobalSettingsTreeView.Selected.Text)] = 'Integer' then
+  if GlobalSettingTypeList.Values[extractVarName(FormChangeValue.NodeEntry)] = 'Integer' then
   begin
-    SettingName:=extractVarName(GlobalSettingsTreeView.Selected.Text);
-
     case SettingName of
         'cpus',
         'cores',
         'threads',
         'sockets':
         begin
-          NodeIndex:=GlobalSettingsTreeView.Selected.AbsoluteIndex;
-
           FormChangeValue.ShowComboBox();
           FormChangeValue.ComboBoxValue.Clear;
-          FormChangeValue.SettingType:=SettingName;
           FillComboIntegerType(FormChangeValue.ComboBoxValue, 1, Trim(CheckSysctl('hw.vmm.maxcpu')).ToInteger, 1);
-          FormChangeValue.ComboBoxValue.ItemIndex:=FormChangeValue.ComboBoxValue.Items.IndexOf(extractVarValue(GlobalSettingsTreeView.Selected.Text));
-          FormChangeValue.Caption:=extractVarName(GlobalSettingsTreeView.Selected.Text);
+          FormChangeValue.ComboBoxValue.ItemIndex:=FormChangeValue.ComboBoxValue.Items.IndexOf(extractVarValue(FormChangeValue.NodeEntry));
+          FormChangeValue.Caption:=extractVarName(FormChangeValue.NodeEntry);
           FormChangeValue.BitBtnSave.OnClick:=@GlobalChangeValue;
           FormChangeValue.Visible:=True;
         end;
         'gdb.port':
         begin
-          NodeIndex:=GlobalSettingsTreeView.Selected.AbsoluteIndex;
-
           FormChangeValue.ShowComboBox();
           FormChangeValue.ComboBoxValue.Clear;
-          FormChangeValue.SettingType:=SettingName;
           FormChangeValue.ComboBoxValue.Items.Add('0');
           FillComboIntegerType(FormChangeValue.ComboBoxValue, FirstGdbPortNumber, FirstGdbPortNumber + 100, 1);
-          FormChangeValue.ComboBoxValue.ItemIndex:=FormChangeValue.ComboBoxValue.Items.IndexOf(extractVarValue(GlobalSettingsTreeView.Selected.Text));
-          FormChangeValue.Caption:=extractVarName(GlobalSettingsTreeView.Selected.Text);
+          FormChangeValue.ComboBoxValue.ItemIndex:=FormChangeValue.ComboBoxValue.Items.IndexOf(extractVarValue(FormChangeValue.NodeEntry));
+          FormChangeValue.Caption:=extractVarName(FormChangeValue.NodeEntry);
           FormChangeValue.BitBtnSave.OnClick:=@GlobalChangeValue;
           FormChangeValue.Visible:=True;
         end;
     end;
   end;
 
-  if GlobalSettingTypeList.Values[extractVarName(GlobalSettingsTreeView.Selected.Text)] = 'String' then
+  if GlobalSettingTypeList.Values[extractVarName(FormChangeValue.NodeEntry)] = 'String' then
   begin
-    SettingName:=extractVarName(GlobalSettingsTreeView.Selected.Text);
-
     case SettingName of
         'bootrom':
         begin
-          NodeIndex:=GlobalSettingsTreeView.Selected.AbsoluteIndex;
-
           FormChangeValue.ShowComboBox();
           FormChangeValue.ComboBoxValue.Clear;
-          FormChangeValue.SettingType:=SettingName;
           FillComboBootrom(FormChangeValue.ComboBoxValue);
-          FormChangeValue.ComboBoxValue.ItemIndex:=FormChangeValue.ComboBoxValue.Items.IndexOf(ExtractFileName(extractVarValue(GlobalSettingsTreeView.Selected.Text)));
-          FormChangeValue.Caption:=extractVarName(GlobalSettingsTreeView.Selected.Text);
+          FormChangeValue.ComboBoxValue.ItemIndex:=FormChangeValue.ComboBoxValue.Items.IndexOf(ExtractFileName(extractVarValue(FormChangeValue.NodeEntry)));
+          FormChangeValue.Caption:=extractVarName(FormChangeValue.NodeEntry);
           FormChangeValue.BitBtnSave.OnClick:=@GlobalChangeValue;
           FormChangeValue.Visible:=True;
         end;
         {$ifdef CPUAMD64}
         'bootvars':
         begin
-          NodeIndex:=GlobalSettingsTreeView.Selected.AbsoluteIndex;
-
           FormChangeValue.ShowComboBox();
           FormChangeValue.ComboBoxValue.Clear;
-          FormChangeValue.SettingType:=SettingName;
           FillComboBootvars(FormChangeValue.ComboBoxValue);
-          FormChangeValue.ComboBoxValue.ItemIndex:=FormChangeValue.ComboBoxValue.Items.IndexOf(ExtractFileName(extractVarValue(GlobalSettingsTreeView.Selected.Text)));
-          FormChangeValue.Caption:=extractVarName(GlobalSettingsTreeView.Selected.Text);
+          FormChangeValue.ComboBoxValue.ItemIndex:=FormChangeValue.ComboBoxValue.Items.IndexOf(ExtractFileName(extractVarValue(FormChangeValue.NodeEntry)));
+          FormChangeValue.Caption:=extractVarName(FormChangeValue.NodeEntry);
           FormChangeValue.BitBtnSave.OnClick:=@GlobalChangeValue;
           FormChangeValue.Visible:=True;
         end;
@@ -1360,12 +1357,10 @@ begin
         'console':
         begin
           Node:=VirtualMachinesTreeView.Selected;
-          NodeIndex:=GlobalSettingsTreeView.Selected.AbsoluteIndex;
           VirtualMachineNode:=TVirtualMachineClass(Node.Data);
 
           FormChangeValue.ShowComboBox();
           FormChangeValue.ComboBoxValue.Clear;
-          FormChangeValue.SettingType:=SettingName;
           FormChangeValue.ComboBoxValue.Items.Add('/dev/nmdm-'+VirtualMachineNode.name+'.1A');
           FormChangeValue.ComboBoxValue.Items.Add('tcp=0.0.0.0:'+GetNewComPortNumber());
           FormChangeValue.ComboBoxValue.Items.Add('tcp=127.0.0.1:'+GetNewComPortNumber());
@@ -1374,38 +1369,32 @@ begin
             FormChangeValue.ComboBoxValue.Items.Add('tcp=[::]:'+GetNewComPortNumber());
             FormChangeValue.ComboBoxValue.Items.Add('tcp=[::1]:'+GetNewComPortNumber());
           end;
-          FormChangeValue.ComboBoxValue.ItemIndex:=FormChangeValue.ComboBoxValue.Items.IndexOf(ExtractFileName(extractVarValue(GlobalSettingsTreeView.Selected.Text)));
-          FormChangeValue.Caption:=extractVarName(GlobalSettingsTreeView.Selected.Text);
+          FormChangeValue.ComboBoxValue.ItemIndex:=FormChangeValue.ComboBoxValue.Items.IndexOf(ExtractFileName(extractVarValue(FormChangeValue.NodeEntry)));
+          FormChangeValue.Caption:=extractVarName(FormChangeValue.NodeEntry);
           FormChangeValue.BitBtnSave.OnClick:=@GlobalChangeValue;
           FormChangeValue.Visible:=True;
         end;
         {$endif}
         'keyboard.layout':
         begin
-          NodeIndex:=GlobalSettingsTreeView.Selected.AbsoluteIndex;
-
           FormChangeValue.ShowComboBox();
           FormChangeValue.ComboBoxValue.Clear;
-          FormChangeValue.SettingType:=SettingName;
           FillComboKeyboardLayout(FormChangeValue.ComboBoxValue);
-          FormChangeValue.ComboBoxValue.ItemIndex:=FormChangeValue.ComboBoxValue.Items.IndexOf(extractVarValue(GlobalSettingsTreeView.Selected.Text));
-          FormChangeValue.Caption:=extractVarName(GlobalSettingsTreeView.Selected.Text);
+          FormChangeValue.ComboBoxValue.ItemIndex:=FormChangeValue.ComboBoxValue.Items.IndexOf(extractVarValue(FormChangeValue.NodeEntry));
+          FormChangeValue.Caption:=extractVarName(FormChangeValue.NodeEntry);
           FormChangeValue.BitBtnSave.OnClick:=@GlobalChangeValue;
           FormChangeValue.Visible:=True;
         end;
         'tpm.path':
         begin
-          NodeIndex:=GlobalSettingsTreeView.Selected.AbsoluteIndex;
-
           FormChangeValue.ShowComboBox();
           FormChangeValue.ComboBoxValue.Clear;
-          FormChangeValue.SettingType:=SettingName;
 
           case ExtractVarValue(GlobalSettingsTreeView.Items.FindTopLvlNode('TPM').Items[1].Text) of
               'passthru':
               begin
                 FillComboTpmDevice(FormChangeValue.ComboBoxValue);
-                FormChangeValue.ComboBoxValue.ItemIndex:=FormChangeValue.ComboBoxValue.Items.IndexOf(extractVarValue(GlobalSettingsTreeView.Selected.Text));
+                FormChangeValue.ComboBoxValue.ItemIndex:=FormChangeValue.ComboBoxValue.Items.IndexOf(extractVarValue(FormChangeValue.NodeEntry));
               end;
               'swtpm':
               begin
@@ -1421,45 +1410,36 @@ begin
               end;
           end;
 
-          FormChangeValue.Caption:=extractVarName(GlobalSettingsTreeView.Selected.Text);
+          FormChangeValue.Caption:=extractVarName(FormChangeValue.NodeEntry);
           FormChangeValue.BitBtnSave.OnClick:=@GlobalChangeValue;
           FormChangeValue.Visible:=True;
         end;
         'tpm.type':
         begin
-          NodeIndex:=GlobalSettingsTreeView.Selected.AbsoluteIndex;
-
           FormChangeValue.ShowComboBox();
           FormChangeValue.ComboBoxValue.Clear;
-          FormChangeValue.SettingType:=SettingName;
           FillComboTpmType(FormChangeValue.ComboBoxValue);
-          FormChangeValue.ComboBoxValue.ItemIndex:=FormChangeValue.ComboBoxValue.Items.IndexOf(extractVarValue(GlobalSettingsTreeView.Selected.Text));
-          FormChangeValue.Caption:=extractVarName(GlobalSettingsTreeView.Selected.Text);
+          FormChangeValue.ComboBoxValue.ItemIndex:=FormChangeValue.ComboBoxValue.Items.IndexOf(extractVarValue(FormChangeValue.NodeEntry));
+          FormChangeValue.Caption:=extractVarName(FormChangeValue.NodeEntry);
           FormChangeValue.BitBtnSave.OnClick:=@GlobalChangeValue;
           FormChangeValue.Visible:=True;
         end;
         'tpm.version':
         begin
-          NodeIndex:=GlobalSettingsTreeView.Selected.AbsoluteIndex;
-
           FormChangeValue.ShowComboBox();
           FormChangeValue.ComboBoxValue.Clear;
-          FormChangeValue.SettingType:=SettingName;
           FillComboTpmVersion(FormChangeValue.ComboBoxValue);
-          FormChangeValue.ComboBoxValue.ItemIndex:=FormChangeValue.ComboBoxValue.Items.IndexOf(extractVarValue(GlobalSettingsTreeView.Selected.Text));
-          FormChangeValue.Caption:=extractVarName(GlobalSettingsTreeView.Selected.Text);
+          FormChangeValue.ComboBoxValue.ItemIndex:=FormChangeValue.ComboBoxValue.Items.IndexOf(extractVarValue(FormChangeValue.NodeEntry));
+          FormChangeValue.Caption:=extractVarName(FormChangeValue.NodeEntry);
           FormChangeValue.BitBtnSave.OnClick:=@GlobalChangeValue;
           FormChangeValue.Visible:=True;
         end;
         'memory.size':
         begin
-          NodeIndex:=GlobalSettingsTreeView.Selected.AbsoluteIndex;
-
           FormChangeValue.ComboBoxValue.Clear;
-          FormChangeValue.SettingType:=SettingName;
           FormChangeValue.ShowSpinEx(256, Trim(CheckSysctl('hw.usermem')).ToInt64, 256);
-          FormChangeValue.SpinEditExValue.Value:=extractVarValue(GlobalSettingsTreeView.Selected.Text).Replace('M', EmptyStr).ToInt64;
-          FormChangeValue.Caption:=extractVarName(GlobalSettingsTreeView.Selected.Text)+' (MB)';
+          FormChangeValue.SpinEditExValue.Value:=extractVarValue(FormChangeValue.NodeEntry).Replace('M', EmptyStr).ToInt64;
+          FormChangeValue.Caption:=extractVarName(FormChangeValue.NodeEntry)+' (MB)';
           FormChangeValue.BitBtnSave.OnClick:=@GlobalChangeValue;
           FormChangeValue.Visible:=True;
         end;
@@ -1484,19 +1464,16 @@ begin
         'chassis.asset_tag',
         'chassis.sku':
         begin
-          NodeIndex:=GlobalSettingsTreeView.Selected.AbsoluteIndex;
-
           FormChangeValue.ShowComboBox();
           FormChangeValue.ComboBoxValue.Clear;
           FormChangeValue.ComboBoxValue.ReadOnly:=False;
-          FormChangeValue.ComboBoxValue.Items.Add(ExtractVarValue(GlobalSettingsTreeView.Selected.Text));
+          FormChangeValue.ComboBoxValue.Items.Add(ExtractVarValue(FormChangeValue.NodeEntry));
 
           if extractVarValue(GlobalSettingsTreeView.Selected.Text) <> GlobalSettingDefaultValueList.Values[SettingName] then
             FormChangeValue.ComboBoxValue.Items.Add(GlobalSettingDefaultValueList.Values[SettingName]);
 
-          FormChangeValue.SettingType:=SettingName;
-          FormChangeValue.ComboBoxValue.ItemIndex:=FormChangeValue.ComboBoxValue.Items.IndexOf(extractVarValue(GlobalSettingsTreeView.Selected.Text));
-          FormChangeValue.Caption:=extractVarName(GlobalSettingsTreeView.Selected.Text);
+          FormChangeValue.ComboBoxValue.ItemIndex:=FormChangeValue.ComboBoxValue.Items.IndexOf(extractVarValue(FormChangeValue.NodeEntry));
+          FormChangeValue.Caption:=extractVarName(FormChangeValue.NodeEntry);
           FormChangeValue.BitBtnSave.OnClick:=@GlobalChangeValue;
           FormChangeValue.Visible:=True;
         end;
@@ -1509,7 +1486,13 @@ end;
   directory. Also, it evaluates some rules before of save the changes.
 }
 procedure TFormBhyveManager.GlobalChangeValue(Sender: TObject);
+var
+  GlobalIndex : Integer;
+  GlobalEntry : String;
 begin
+  GlobalIndex:=FormChangeValue.NodeIndex;
+  GlobalEntry:=FormChangeValue.NodeEntry;
+
   if (FormChangeValue.SettingType = 'memory.size') then
     StatusBarBhyveManager.SimpleText:=Format(edit_global_status+'M', [FormChangeValue.SettingType, FormChangeValue.SpinEditExValue.Text])
   else
@@ -1518,10 +1501,10 @@ begin
   if (FormChangeValue.SettingType = 'bootrom') then
   begin
     {$ifdef CPUAMD64}
-    GlobalSettingsTreeView.Items.Item[NodeIndex].Text:=ExtractVarName(GlobalSettingsTreeView.Selected.Text)+' : '+BOOTROMUEFI_PATH+'/'+FormChangeValue.ComboBoxValue.Text;
+    GlobalSettingsTreeView.Items.Item[GlobalIndex].Text:=ExtractVarName(GlobalEntry)+' : '+BOOTROMUEFI_PATH+'/'+FormChangeValue.ComboBoxValue.Text;
     {$endif CPUAMD64}
     {$ifdef CPUAARCH64}
-    GlobalSettingsTreeView.Items.Item[NodeIndex].Text:=ExtractVarName(GlobalSettingsTreeView.Selected.Text)+' : '+BOOTROMUBOOT_PATH+'/'+FormChangeValue.ComboBoxValue.Text;
+    GlobalSettingsTreeView.Items.Item[GlobalIndex].Text:=ExtractVarName(GlobalEntry)+' : '+BOOTROMUBOOT_PATH+'/'+FormChangeValue.ComboBoxValue.Text;
     {$endif CPUAARCH64}
   end
   else if (FormChangeValue.SettingType = 'bootvars') then
@@ -1529,7 +1512,7 @@ begin
     {$ifdef CPUAMD64}
     if not Trim(FormChangeValue.ComboBoxValue.Text).IsEmpty then
     begin
-      GlobalSettingsTreeView.Items.Item[NodeIndex].Text:=ExtractVarName(GlobalSettingsTreeView.Selected.Text)+' : '+VmPath+'/'+TVirtualMachineClass(VirtualMachinesTreeView.Selected.Data).name+'/'+FormChangeValue.ComboBoxValue.Text;
+      GlobalSettingsTreeView.Items.Item[GlobalIndex].Text:=ExtractVarName(GlobalEntry)+' : '+VmPath+'/'+TVirtualMachineClass(VirtualMachinesTreeView.Selected.Data).name+'/'+FormChangeValue.ComboBoxValue.Text;
       if not FileExists(VmPath+'/'+TVirtualMachineClass(VirtualMachinesTreeView.Selected.Data).name+'/'+FormChangeValue.ComboBoxValue.Text) then
       begin
         CreateFile(VmPath+'/'+TVirtualMachineClass(VirtualMachinesTreeView.Selected.Data).name+'/'+FormChangeValue.ComboBoxValue.Text, GetCurrentUserName());
@@ -1537,14 +1520,14 @@ begin
       end;
     end
     else
-      GlobalSettingsTreeView.Items.Item[NodeIndex].Text:=ExtractVarName(GlobalSettingsTreeView.Selected.Text)+' : ';
+      GlobalSettingsTreeView.Items.Item[GlobalIndex].Text:=ExtractVarName(GlobalSettingsTreeView.Selected.Text)+' : ';
     {$endif CPUAMD64}
   end
   else if (FormChangeValue.SettingType = 'memory.size') then
-    GlobalSettingsTreeView.Items.Item[NodeIndex].Text:=ExtractVarName(GlobalSettingsTreeView.Selected.Text)+' : '+FormChangeValue.SpinEditExValue.Text+'M'
+    GlobalSettingsTreeView.Items.Item[GlobalIndex].Text:=ExtractVarName(GlobalEntry)+' : '+FormChangeValue.SpinEditExValue.Text+'M'
   else if (FormChangeValue.SettingType = 'tpm.type') then
   begin
-    GlobalSettingsTreeView.Items.Item[NodeIndex].Text:=ExtractVarName(GlobalSettingsTreeView.Selected.Text)+' : '+FormChangeValue.ComboBoxValue.Text;
+    GlobalSettingsTreeView.Items.Item[GlobalIndex].Text:=ExtractVarName(GlobalEntry)+' : '+FormChangeValue.ComboBoxValue.Text;
 
     case ExtractVarValue(GlobalSettingsTreeView.Selected.Text) of
         'passthru':
@@ -1568,7 +1551,7 @@ begin
     end;
   end
   else
-    GlobalSettingsTreeView.Items.Item[NodeIndex].Text:=ExtractVarName(GlobalSettingsTreeView.Selected.Text)+' : '+FormChangeValue.ComboBoxValue.Text;
+    GlobalSettingsTreeView.Items.Item[GlobalIndex].Text:=ExtractVarName(GlobalEntry)+' : '+FormChangeValue.ComboBoxValue.Text;
 
   SaveVirtualMachineConfig();
 
@@ -1691,14 +1674,15 @@ begin
 
   VirtualMachinesPopup.PopupMenu.Items[0].Caption:=popup_add_vm;
   VirtualMachinesPopup.PopupMenu.Items[1].Caption:=popup_modify_vm;
-  VirtualMachinesPopup.PopupMenu.Items[2].Caption:=popup_remove_vm;
-  VirtualMachinesPopup.PopupMenu.Items[3].Caption:=popup_rdp_vm;
-  VirtualMachinesPopup.PopupMenu.Items[4].Caption:=popup_pf_rules_vm;
+  VirtualMachinesPopup.PopupMenu.Items[2].Caption:=popup_rename_vm;
+  VirtualMachinesPopup.PopupMenu.Items[3].Caption:=popup_remove_vm;
+  VirtualMachinesPopup.PopupMenu.Items[4].Caption:=popup_rdp_vm;
+  VirtualMachinesPopup.PopupMenu.Items[5].Caption:=popup_pf_rules_vm;
   VirtualMachinesPopup.PopupMenu.Items[6].Caption:=popup_copy_vm_name;
   VirtualMachinesPopup.PopupMenu.Items[7].Caption:=popup_copy_com1_command;
   VirtualMachinesPopup.PopupMenu.Items[8].Caption:=popup_copy_ipv4;
-  VirtualMachinesPopup.PopupMenu.Items[9].Caption:=popup_copy_ipv6;
-  VirtualMachinesPopup.PopupMenu.Items[11].Caption:=popup_storage_snapshot;
+  VirtualMachinesPopup.PopupMenu.Items[10].Caption:=popup_copy_ipv6;
+  VirtualMachinesPopup.PopupMenu.Items[12].Caption:=popup_storage_snapshot;
 
   DevicesPopup.PopupMenu.Items[0].Caption:=popup_add_device;
   DevicesPopup.PopupMenu.Items[1].Caption:=popup_edit_device;
@@ -4348,6 +4332,15 @@ begin
 end;
 
 {
+  This procedure is used to change virtual machine name.
+}
+procedure TFormBhyveManager.OpenFormVmRename(Sender: TObject);
+begin
+   FormVmRename.EditCurrentVmName.Text:=VirtualMachinesTreeView.Selected.Text;
+   FormVmRename.Visible:=True;
+end;
+
+{
   This procedure is used to save virtual machine info when it is modified.
 }
 procedure TFormBhyveManager.SaveVirtualMachineInfoClick(Sender: TObject);
@@ -4458,6 +4451,156 @@ begin
 end;
 
 {
+  This procedure is used to save new virtual machine name and replace it into configuration files.
+}
+procedure TFormBhyveManager.SaveVirtualMachineNameClick(Sender: TObject);
+var
+  Configuration : ConfigurationClass;
+  BhyveConfiguration : TStringList;
+  BhyveConfigurationText : String;
+  DnsmasqConfiguration : TStringList;
+  DnsmasqConfigurationText : String;
+  Status : Boolean;
+  NewVmName, VmName, NewVmNamePath : String;
+  Req : TJSONObject;
+begin
+ Status := False;
+
+  if FormVmRename.FormValidate() then
+  begin
+    VmName := FormVmRename.EditCurrentVmName.Text;
+    NewVmName := FormVmRename.EditNewVmName.Text;
+
+    NewVmNamePath := VmPath+ '/'+NewVmName;
+
+    if CheckVmRunning(VmName) > 0 then
+    begin
+      StatusBarBhyveManager.Font.Color := clRed;
+      StatusBarBhyveManager.SimpleText := Format(vm_rename_running, [VmName]);
+      Exit;
+    end;
+
+    if MessageDialog(mtConfirmation, Format(vm_rename_confirmation, [NewVmName])) <> mrYes then
+      Exit;
+
+    if UseZfs = 'yes' then
+    begin
+      if ZfsRenameDatasetHelper(VmName, NewVmName) then
+        Status := True;
+    end
+    else
+    begin
+      if MoveDirectoryHelper(VmName, NewVmName) then
+        Status := True;
+    end;
+
+    if not Status then
+    begin
+      StatusBarBhyveManager.Font.Color := clRed;
+      StatusBarBhyveManager.SimpleText := Format(vm_rename_error, [VmName]);
+      Exit;
+    end
+    else
+    begin
+      Configuration:= ConfigurationClass.Create(NewVmNamePath+'/'+VmName+'.conf');
+
+      try
+        Configuration.SetOption('general','name' , NewVmName);
+        Configuration.SetOption('general','config_path' , NewVmNamePath+'/bhyve_config.conf');
+      finally
+        Configuration.Free;
+      end;
+
+      CreateFile(NewVmNamePath+'/'+NewVmName+'.conf', GetCurrentUserName(), BHYVEMGRD_GROUP, '640');
+
+      if CopyFile(NewVmNamePath+'/'+VmName+'.conf', NewVmNamePath+'/'+NewVmName+'.conf', [cffOverwriteFile]) then
+        DeleteFile(NewVmNamePath+'/'+VmName+'.conf');
+
+      BhyveConfiguration := TStringList.Create();
+
+      try
+        BhyveConfiguration.LoadFromFile(NewVmNamePath+'/bhyve_config.conf');
+        BhyveConfigurationText := BhyveConfiguration.Text;
+        BhyveConfiguration.Text := BhyveConfigurationText.Replace(VmName, NewVmName, [rfReplaceAll]);
+        BhyveConfiguration.SaveToFile(NewVmNamePath+'/bhyve_config.conf');
+      finally
+        BhyveConfiguration.Free;
+      end;
+
+      TVirtualMachineClass(VirtualMachinesTreeView.Items.FindNodeWithText(VmName).Data).name:=NewVmName;
+      TVirtualMachineClass(VirtualMachinesTreeView.Items.FindNodeWithText(VmName).Data).config_path:=NewVmNamePath+'/bhyve_config.conf';
+      VirtualMachinesTreeView.Items.FindNodeWithText(VmName).Text:=NewVmName;
+
+      if UseDnsmasq = 'yes' then
+      begin
+        DnsmasqConfiguration := TStringList.Create;
+
+        try
+          if FileExists(DNSMASQDHCP_PATH+'/'+VmName+'.conf') then
+          begin
+            if not FileExists(DNSMASQDHCP_PATH+'/'+NewVmName+'.conf') then
+              CreateFile(DNSMASQDHCP_PATH+'/'+NewVmName+'.conf', GetCurrentUserName(), BHYVEMGRD_GROUP, '644');
+
+            DnsmasqConfiguration.LoadFromFile(DNSMASQDHCP_PATH+'/'+VmName+'.conf');
+            DnsmasqConfigurationText:=DnsmasqConfiguration.Text;
+            DnsmasqConfiguration.Text:=DnsmasqConfigurationText.Replace(VmName, NewVmName, [rfReplaceAll]);
+            DnsmasqConfiguration.SaveToFile(DNSMASQDHCP_PATH+'/'+NewVmName+'.conf');
+          end;
+
+          if FileExists(DNSMASQHOST_PATH+'/'+VmName+'.conf') then
+          begin
+            if not FileExists(DNSMASQHOST_PATH+'/'+NewVmName+'.conf') then
+              CreateFile(DNSMASQHOST_PATH+'/'+NewVmName+'.conf', GetCurrentUserName(), BHYVEMGRD_GROUP, '644');
+
+            DnsmasqConfiguration.LoadFromFile(DNSMASQHOST_PATH+'/'+VmName+'.conf');
+            DnsmasqConfigurationText:=DnsmasqConfiguration.Text;
+            DnsmasqConfiguration.Text:=DnsmasqConfigurationText.Replace(VmName, NewVmName, [rfReplaceAll]);
+            DnsmasqConfiguration.SaveToFile(DNSMASQHOST_PATH+'/'+NewVmName+'.conf');
+
+            RemoveDnsmasqEntry(VmName);
+          end;
+        finally
+          DnsmasqConfiguration.Free;
+        end;
+      end;
+
+      Req := TJSONObject.Create;
+      try
+        Req.Add('type', 'type');
+        Req.Add('id', GenerateUuid());
+        Req.Add('method', 'vm.rename');
+        Req.Add('params', TJSONObject.Create(['vmname', VmName, 'newvmname', NewVmName]));
+
+        SocketThread.SendJSON(Req.AsJSON);
+      finally
+        Req.Free;
+      end;
+
+      if Assigned(VirtualMachinesTreeView.Selected) and (VirtualMachinesTreeView.Selected.Text = NewVmName) then
+      begin
+        GlobalSettingsTreeView.Items.Clear;
+        ResetTreeView(DeviceSettingsTreeView);
+
+        FillGlobalCategoryList();
+        FillGlobalCategoryDetailList();
+
+        LoadGlobalSettingsValues(NewVmName);
+        LoadDeviceSettingsValues(NewVmName);
+      end;
+
+      FormVmRename.Hide;
+    end;
+
+    StatusBarBhyveManager.Font.Color := clTeal;
+    StatusBarBhyveManager.SimpleText := Format(vm_rename_success, [VmName, NewVmName]);
+
+    MessageDialog(mtInformation, Format(vm_rename_success, [VmName, NewVmName]));
+
+    DebugLn('['+FormatDateTime('DD-MM-YYYY HH:NN:SS', Now) +'] : ' +Format(vm_rename_success, [VmName, NewVmName]));
+  end;
+end;
+
+{
   This procedure is used to call ResetTreeView and LoadDeviceSettingsValues
   procedures. They will clean and load DeviceSettingsTreeView from
   bhyve_config.conf file data.
@@ -4470,7 +4613,13 @@ begin
   Node:=VirtualMachinesTreeView.Selected;
   VirtualMachineNode:=TVirtualMachineClass(Node.Data);
 
+  GlobalSettingsTreeView.Items.Clear;
   ResetTreeView(DeviceSettingsTreeView);
+
+  FillGlobalCategoryList();
+  FillGlobalCategoryDetailList();
+
+  LoadGlobalSettingsValues(VirtualMachineNode.name);
   LoadDeviceSettingsValues(VirtualMachineNode.name);
 end;
 
@@ -4854,22 +5003,24 @@ begin
         VirtualMachinesPopup.PopupMenu.Items.Items[0].Enabled:=True;
         // Modify virtual machine info
         VirtualMachinesPopup.PopupMenu.Items.Items[1].Enabled:=False;
-        // Remove virtual machine
+        // Rename virtual machine info
         VirtualMachinesPopup.PopupMenu.Items.Items[2].Enabled:=False;
-        // RDP to virtual machine
+        // Remove virtual machine
         VirtualMachinesPopup.PopupMenu.Items.Items[3].Enabled:=False;
-        // PF Rules to virtual machine
+        // RDP to virtual machine
         VirtualMachinesPopup.PopupMenu.Items.Items[4].Enabled:=False;
+        // PF Rules to virtual machine
+        VirtualMachinesPopup.PopupMenu.Items.Items[5].Enabled:=False;
         // Copy virtual machine name
-        VirtualMachinesPopup.PopupMenu.Items.Items[6].Enabled:=False;
-        // Copy cu/netcat command to virtual machine
         VirtualMachinesPopup.PopupMenu.Items.Items[7].Enabled:=False;
-        // Copy IPv4 address
+        // Copy cu/netcat command to virtual machine
         VirtualMachinesPopup.PopupMenu.Items.Items[8].Enabled:=False;
-        // Copy IPv6 address
+        // Copy IPv4 address
         VirtualMachinesPopup.PopupMenu.Items.Items[9].Enabled:=False;
+        // Copy IPv6 address
+        VirtualMachinesPopup.PopupMenu.Items.Items[10].Enabled:=False;
         // Storage snapshot
-        VirtualMachinesPopup.PopupMenu.Items.Items[11].Enabled:=False;
+        VirtualMachinesPopup.PopupMenu.Items.Items[12].Enabled:=False;
 
         VirtualMachinesPopup.PopupMenu.PopUp;
       end
@@ -4878,30 +5029,32 @@ begin
         VirtualMachinesPopup.PopupMenu.Items.Items[0].Enabled:=False;
         VirtualMachinesPopup.PopupMenu.Items.Items[1].Enabled:=True;
         VirtualMachinesPopup.PopupMenu.Items.Items[2].Enabled:=True;
-        VirtualMachinesPopup.PopupMenu.Items.Items[6].Enabled:=True;
+        VirtualMachinesPopup.PopupMenu.Items.Items[3].Enabled:=True;
+        VirtualMachinesPopup.PopupMenu.Items.Items[4].Enabled:=False;
+        VirtualMachinesPopup.PopupMenu.Items.Items[5].Enabled:=False;
         VirtualMachinesPopup.PopupMenu.Items.Items[7].Enabled:=True;
+        VirtualMachinesPopup.PopupMenu.Items.Items[8].Enabled:=True;
+        VirtualMachinesPopup.PopupMenu.Items.Items[9].Enabled:=True;
+        VirtualMachinesPopup.PopupMenu.Items.Items[10].Enabled:=False;
+        VirtualMachinesPopup.PopupMenu.Items.Items[12].Enabled:=False;
 
-        if (ExtractVarValue(VirtualMachinesTreeView.Selected.Text) = 'Running') and
-           (TVirtualMachineClass(VirtualMachinesTreeView.Selected.Data).rdp = True) and
-           FileExists(XfreerdpCmd) then
-          VirtualMachinesPopup.PopupMenu.Items.Items[3].Enabled:=True
-        else
+        if (ExtractVarValue(VirtualMachinesTreeView.Selected.Text) = 'Running') then
+        begin
+          VirtualMachinesPopup.PopupMenu.Items.Items[2].Enabled:=False;
           VirtualMachinesPopup.PopupMenu.Items.Items[3].Enabled:=False;
 
+          if (TVirtualMachineClass(VirtualMachinesTreeView.Selected.Data).rdp = True) and FileExists(XfreerdpCmd) then
+             VirtualMachinesPopup.PopupMenu.Items.Items[4].Enabled:=True;
+        end;
+
         if TVirtualMachineClass(VirtualMachinesTreeView.Selected.Data).pf then
-          VirtualMachinesPopup.PopupMenu.Items.Items[4].Enabled:=True
-        else
-          VirtualMachinesPopup.PopupMenu.Items.Items[4].Enabled:=False;
+          VirtualMachinesPopup.PopupMenu.Items.Items[5].Enabled:=True;
 
         if TVirtualMachineClass(VirtualMachinesTreeView.Selected.Data).ipv6 then
-          VirtualMachinesPopup.PopupMenu.Items.Items[9].Enabled:=True
-        else
-          VirtualMachinesPopup.PopupMenu.Items.Items[9].Enabled:=False;
+          VirtualMachinesPopup.PopupMenu.Items.Items[10].Enabled:=True;
 
         if UseZfs = 'yes' then
-          VirtualMachinesPopup.PopupMenu.Items.Items[11].Enabled:=True
-        else
-          VirtualMachinesPopup.PopupMenu.Items.Items[11].Enabled:=False;
+          VirtualMachinesPopup.PopupMenu.Items.Items[12].Enabled:=True;
 
         VirtualMachinesPopup.PopupMenu.PopUp;
       end;

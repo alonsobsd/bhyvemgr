@@ -1,7 +1,7 @@
 object FormVmInfo: TFormVmInfo
-  Left = 595
+  Left = 969
   Height = 269
-  Top = 482
+  Top = 583
   Width = 618
   BorderStyle = bsSingle
   Caption = 'Bhyve Manager - Edit virtual machine info'
@@ -111,7 +111,7 @@ object FormVmInfo: TFormVmInfo
         Height = 32
         Top = 48
         Width = 224
-        ItemHeight = 30
+        ItemHeight = 31
         ReadOnly = True
         TabOrder = 1
         OnChange = ComboBoxVmTypeChange
@@ -128,7 +128,7 @@ object FormVmInfo: TFormVmInfo
         Height = 32
         Top = 80
         Width = 224
-        ItemHeight = 30
+        ItemHeight = 31
         ReadOnly = True
         TabOrder = 3
       end
@@ -218,7 +218,7 @@ object FormVmInfo: TFormVmInfo
         Height = 32
         Top = 48
         Width = 152
-        ItemHeight = 24
+        ItemHeight = 25
         ReadOnly = True
         Style = csDropDownList
         TabOrder = 3

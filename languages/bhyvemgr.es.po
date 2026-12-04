@@ -1426,6 +1426,42 @@ msgctxt "tformvminfo.tabsheetvmnetworking.caption"
 msgid "Networking"
 msgstr "Redes"
 
+#: tformvmrename.bitbtnclose.caption
+msgctxt "tformvmrename.bitbtnclose.caption"
+msgid "Close"
+msgstr "Cerrar"
+
+#: tformvmrename.bitbtnsave.caption
+msgctxt "tformvmrename.bitbtnsave.caption"
+msgid "Save"
+msgstr "Grabar"
+
+#: tformvmrename.caption
+msgctxt "tformvmrename.caption"
+msgid "Rename virtual machine"
+msgstr "Renombrar máquina virtual"
+
+#: tformvmrename.editcurrentvmname.text
+msgid "EditCurrentVmName"
+msgstr ""
+
+#: tformvmrename.editnewvmname.text
+msgid "EditNewVmName"
+msgstr ""
+
+#: tformvmrename.groupbox1.caption
+msgctxt "tformvmrename.groupbox1.caption"
+msgid "General"
+msgstr ""
+
+#: tformvmrename.label1.caption
+msgid "Current name"
+msgstr "Nombre actual"
+
+#: tformvmrename.label2.caption
+msgid "New name"
+msgstr "Nuevo nombre"
+
 #: unit_language.app_error_status
 #, object-pascal-format
 msgid "%0:s: VM : %1:s: process generated an error: %2:s:"
@@ -1906,6 +1942,11 @@ msgctxt "unit_language.popup_remove_vm"
 msgid "Remove virtual machine"
 msgstr "Remover máquina virtual"
 
+#: unit_language.popup_rename_vm
+msgctxt "unit_language.popup_rename_vm"
+msgid "Rename virtual machine"
+msgstr "Renombrar máquina virtual"
+
 #: unit_language.popup_storage_snapshot
 msgid "Storage snapshot"
 msgstr "Instantánea de almacenamiento"
@@ -2082,6 +2123,34 @@ msgstr "¿Deseas remover los datos de %s VM?"
 #, object-pascal-format
 msgid "%s VM data has been removed"
 msgstr "Los datos de %s VM han sido removidos"
+
+#: unit_language.vm_rename_confirmation
+#, object-pascal-format
+msgid "Do you want to rename virtual machine to %s?"
+msgstr "¿Deseas renombrar la máquina virtual a %s?"
+
+#: unit_language.vm_rename_error
+#, object-pascal-format
+msgid "Cannot rename %s virtual machine."
+msgstr "No se puede renombrar la máquina virtual %s"
+
+#: unit_language.vm_rename_exists
+msgid "New virtual machine name exists. Try with other name."
+msgstr "Nombre de la nueva máquina virtual existe. Intenta con otro nombre "
+
+#: unit_language.vm_rename_not_exists
+msgid "Current virtual machine name not exists."
+msgstr "Nombre actual de la máquina virtual no existe."
+
+#: unit_language.vm_rename_running
+#, object-pascal-format
+msgid "%s virtual machine is running. Stop it and try again."
+msgstr "La máquina virtual %s está ejecutandose. Detenla y prueba nuevamente."
+
+#: unit_language.vm_rename_success
+#, object-pascal-format
+msgid "%s virtual machine was renamed to %s."
+msgstr "La máquina virtual %s fue renombrada a %s"
 
 #: unit_language.vm_start_status
 #, object-pascal-format

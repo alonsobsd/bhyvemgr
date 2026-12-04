@@ -1,1 +1,1 @@
-const BhyvemgrVersion = '2.1.0';
+const BhyvemgrVersion = '2.2.0';

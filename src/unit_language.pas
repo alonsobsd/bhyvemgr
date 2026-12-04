@@ -21,6 +21,7 @@ resourcestring
   popup_edit_global_setting = 'Edit global setting';
   popup_add_vm = 'Add virtual machine';
   popup_modify_vm = 'Modify virtual machine info';
+  popup_rename_vm = 'Rename virtual machine';
   popup_remove_vm = 'Remove virtual machine';
   popup_rdp_vm = 'RDP to virtual machine';
   popup_pf_rules_vm = 'PF Rules';
@@ -129,6 +130,13 @@ resourcestring
   check_vm_ipv4 = 'A valid IPv4 address must be defined.';
   check_vm_ipv6 = 'A valid IPv6 address must be defined.';
   vm_apply_nat_confirmation = 'Do you want to apply nat rule to the running virtual machine %s?';
+  { form_vm_rename strings }
+  vm_rename_running = '%s virtual machine is running. Stop it and try again.';
+  vm_rename_confirmation = 'Do you want to rename virtual machine to %s?';
+  vm_rename_error = 'Cannot rename %s virtual machine.';
+  vm_rename_success = '%s virtual machine was renamed to %s.';
+  vm_rename_not_exists = 'Current virtual machine name not exists.';
+  vm_rename_exists = 'New virtual machine name exists. Try with other name.';
   { form_passthru_device strings }
   ppt_devices_status = 'ppt devices were not detected';
   { form_packet_filter_rules strings }

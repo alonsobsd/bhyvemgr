@@ -1,14 +1,14 @@
 object FormPassthruDevice: TFormPassthruDevice
-  Left = 634
+  Left = 1018
   Height = 218
-  Top = 406
+  Top = 608
   Width = 521
   BorderStyle = bsSingle
   Caption = 'Passthru Device'
   ClientHeight = 218
   ClientWidth = 521
   Position = poMainFormCenter
-  LCLVersion = '4.6.0.0'
+  LCLVersion = '4.8.0.0'
   object GroupBox1: TGroupBox
     Left = 8
     Height = 144
@@ -23,7 +23,7 @@ object FormPassthruDevice: TFormPassthruDevice
       Height = 32
       Top = 8
       Width = 152
-      ItemHeight = 30
+      ItemHeight = 31
       ReadOnly = True
       TabOrder = 0
       OnChange = ComboBoxDeviceChange

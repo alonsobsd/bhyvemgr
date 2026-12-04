@@ -24,7 +24,7 @@ uses
   form_display_device, form_hostbridge_device, form_lpc_device,
   form_network_device, form_storage_device, form_about, form_settings,
   form_share_folder_device, form_console_device, form_passthru_device,
-  form_input_device, form_rdp_connection, form_vm_info,
+  form_input_device, form_rdp_connection, form_vm_info, form_vm_rename,
   form_packet_filter_rules, unit_socket, form_storage_snapshots;
 
 {$R *.res}

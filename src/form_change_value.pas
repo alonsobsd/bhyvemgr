@@ -26,6 +26,8 @@ type
   private
   public
     SettingType : String;
+    NodeIndex : Integer;
+    NodeEntry : String;
     procedure ShowSpinEx(MinValue : Int64; MaxValue : Int64; Increment : Int64);
     procedure ShowComboBox();
   end;
@@ -73,7 +75,9 @@ procedure TFormChangeValue.ShowComboBox();
 begin
   if Assigned(SpinEditExValue) then
     SpinEditExValue.Visible:=False;
+
   ComboBoxValue.Visible:=True;
+  ComboBoxValue.ReadOnly:=True;
 end;
 
 end.

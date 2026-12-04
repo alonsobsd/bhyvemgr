@@ -1,7 +1,7 @@
 object FormChangeValue: TFormChangeValue
-  Left = 705
+  Left = 1053
   Height = 70
-  Top = 461
+  Top = 682
   Width = 450
   BorderIcons = [biSystemMenu]
   BorderStyle = bsSingle
@@ -24,7 +24,7 @@ object FormChangeValue: TFormChangeValue
     Height = 32
     Top = 16
     Width = 172
-    ItemHeight = 30
+    ItemHeight = 31
     ReadOnly = True
     TabOrder = 0
     Text = 'ComboBoxValue'

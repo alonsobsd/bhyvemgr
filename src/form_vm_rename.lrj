@@ -1,0 +1,10 @@
+{"version":1,"strings":[
+{"hash":49308021,"name":"tformvmrename.caption","sourcebytes":[82,101,110,97,109,101,32,118,105,114,116,117,97,108,32,109,97,99,104,105,110,101],"value":"Rename virtual machine"},
+{"hash":231000124,"name":"tformvmrename.groupbox1.caption","sourcebytes":[71,101,110,101,114,97,108],"value":"General"},
+{"hash":30138613,"name":"tformvmrename.label1.caption","sourcebytes":[67,117,114,114,101,110,116,32,110,97,109,101],"value":"Current name"},
+{"hash":211239797,"name":"tformvmrename.label2.caption","sourcebytes":[78,101,119,32,110,97,109,101],"value":"New name"},
+{"hash":55868645,"name":"tformvmrename.editcurrentvmname.text","sourcebytes":[69,100,105,116,67,117,114,114,101,110,116,86,109,78,97,109,101],"value":"EditCurrentVmName"},
+{"hash":126014645,"name":"tformvmrename.editnewvmname.text","sourcebytes":[69,100,105,116,78,101,119,86,109,78,97,109,101],"value":"EditNewVmName"},
+{"hash":366789,"name":"tformvmrename.bitbtnsave.caption","sourcebytes":[83,97,118,101],"value":"Save"},
+{"hash":4863637,"name":"tformvmrename.bitbtnclose.caption","sourcebytes":[67,108,111,115,101],"value":"Close"}
+]}

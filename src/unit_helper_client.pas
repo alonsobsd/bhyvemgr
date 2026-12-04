@@ -25,6 +25,7 @@ function DestroyNetworkInterfaceHelper(const IfName: String): Boolean;
 function DestroyVirtualMachineHelper(const VmName: String): Boolean;
 function GetPIDValueHelper(const Pattern: String): Integer;
 function KillPidHelper(Pid: Integer; Signal : String = '-TERM'): Boolean;
+function MoveDirectoryHelper(const DirectoryName: String; const NewDirectoryName : String):Boolean;
 function PfLoadRulesHelper(const VmName : String; const RulesType : String):Boolean;
 function PfUnloadRulesHelper(const VmName : String; const RulesType : String):Boolean;
 function RestartServiceHelper(const Service: String): Boolean;
@@ -34,6 +35,7 @@ function ZfsCreateSnapshotHelper(const VmName: String; const Suffix: String):Boo
 function ZfsCreateZvolHelper(const VmName: String; const DiskName: String; ZvolSize : String; ZvolSparse : Boolean = False):Boolean;
 function ZfsDestroyHelper(const VmName : String; const ZfsType: String; const ZfsDevice : String; Recursive : Boolean = True; Force : Boolean = False):Boolean;
 function ZfsDestroySnapshotHelper(const VmName : String; const Snapshot: String):Boolean;
+function ZfsRenameDatasetHelper(const VmName : String; const NewVmName : String): Boolean;
 function ZfsSetPropertyValueHelper(const ZfsPath : String; ZfsProperty : String; ZfsValue : String):String;
 function ZfsRollbackSnapshotHelper(const VmName : String; const Snapshot: String):Boolean;
 
@@ -406,6 +408,42 @@ begin
   end;
 end;
 
+function MoveDirectoryHelper(const DirectoryName: String;
+  const NewDirectoryName: String): Boolean;
+var
+  Params: TJSONObject;
+  Resp: TJSONObject;
+  IsTimedout : Boolean;
+begin
+  Params := TJSONObject.Create;
+
+  try
+    Params.Add('dirname', DirectoryName);
+    Params.Add('newdirname', NewDirectoryName);
+
+    Resp := ExecuteHelper('fs.mvdir', Params, 1000, IsTimedout);
+    try
+      if IsTimedout then
+      begin
+        DebugLn('['+FormatDateTime('DD-MM-YYYY HH:NN:SS', Now)+'] : MoveDirectoryHelper: timeout : '+DirectoryName);
+        Exit(False);
+      end;
+
+      if not Assigned(Resp) then
+      begin
+        DebugLn('['+FormatDateTime('DD-MM-YYYY HH:NN:SS', Now)+'] : MoveDirectoryHelper: without respond : '+DirectoryName);
+        Exit(False);
+      end;
+
+      Result := Resp.Get('success', False);
+    finally
+      Resp.Free;
+    end;
+  finally
+    Params.Free;
+  end;
+end;
+
 function PfLoadRulesHelper(const VmName : String; const RulesType : String):Boolean;
 var
   Params: TJSONObject;
@@ -718,6 +756,41 @@ begin
       if not Assigned(Resp) then
       begin
         DebugLn('['+FormatDateTime('DD-MM-YYYY HH:NN:SS', Now)+'] : ZfsDestroySnapshotHelper: without respond : '+VmName+'@'+Snapshot);
+        Exit(False);
+      end;
+
+      Result := Resp.Get('success', False);
+    finally
+      Resp.Free;
+    end;
+  finally
+    Params.Free;
+  end;
+end;
+
+function ZfsRenameDatasetHelper(const VmName: String; const NewVmName: String): Boolean;
+var
+  Params: TJSONObject;
+  Resp: TJSONObject;
+  IsTimedout : Boolean;
+begin
+  Params := TJSONObject.Create;
+
+  try
+    Params.Add('vmname', VmName);
+    Params.Add('newvmname', NewVmName);
+
+    Resp := ExecuteHelper('zfs.rename_dataset', Params, 5000, IsTimedout);
+    try
+      if IsTimedout then
+      begin
+        DebugLn('['+FormatDateTime('DD-MM-YYYY HH:NN:SS', Now)+'] : ZfsRenameDatasetHelper: timeout : '+VmName+' -> '+NewVmName);
+        Exit(False);
+      end;
+
+      if not Assigned(Resp) then
+      begin
+        DebugLn('['+FormatDateTime('DD-MM-YYYY HH:NN:SS', Now)+'] : ZfsRenameDatasetHelper: without respond : '+VmName+' -> '+NewVmName);
         Exit(False);
       end;
 

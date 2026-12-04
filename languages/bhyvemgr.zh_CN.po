@@ -1426,6 +1426,42 @@ msgctxt "tformvminfo.tabsheetvmnetworking.caption"
 msgid "Networking"
 msgstr "联网"
 
+#: tformvmrename.bitbtnclose.caption
+msgctxt "tformvmrename.bitbtnclose.caption"
+msgid "Close"
+msgstr "关闭"
+
+#: tformvmrename.bitbtnsave.caption
+msgctxt "tformvmrename.bitbtnsave.caption"
+msgid "Save"
+msgstr "保存"
+
+#: tformvmrename.caption
+msgctxt "tformvmrename.caption"
+msgid "Rename virtual machine"
+msgstr "重命名虚拟机"
+
+#: tformvmrename.editcurrentvmname.text
+msgid "EditCurrentVmName"
+msgstr ""
+
+#: tformvmrename.editnewvmname.text
+msgid "EditNewVmName"
+msgstr ""
+
+#: tformvmrename.groupbox1.caption
+msgctxt "tformvmrename.groupbox1.caption"
+msgid "General"
+msgstr "通用"
+
+#: tformvmrename.label1.caption
+msgid "Current name"
+msgstr "当前名称"
+
+#: tformvmrename.label2.caption
+msgid "New name"
+msgstr "新名称"
+
 #: unit_language.app_error_status
 #, object-pascal-format
 msgid "%0:s: VM : %1:s: process generated an error: %2:s:"
@@ -1905,6 +1941,11 @@ msgctxt "unit_language.popup_remove_vm"
 msgid "Remove virtual machine"
 msgstr "删除虚拟机"
 
+#: unit_language.popup_rename_vm
+msgctxt "unit_language.popup_rename_vm"
+msgid "Rename virtual machine"
+msgstr "重命名虚拟机"
+
 #: unit_language.popup_storage_snapshot
 msgid "Storage snapshot"
 msgstr "存储快照"
@@ -2081,6 +2122,34 @@ msgstr "是否要删除虚拟机 %s 的数据？"
 #, object-pascal-format
 msgid "%s VM data has been removed"
 msgstr "虚拟机 %s 的数据已删除"
+
+#: unit_language.vm_rename_confirmation
+#, object-pascal-format
+msgid "Do you want to rename virtual machine to %s?"
+msgstr "您想将虚拟机重命名为 %s 吗？"
+
+#: unit_language.vm_rename_error
+#, object-pascal-format
+msgid "Cannot rename %s virtual machine."
+msgstr "无法重命名 %s 虚拟机。"
+
+#: unit_language.vm_rename_exists
+msgid "New virtual machine name exists. Try with other name."
+msgstr "新虚拟机名称已存在。请尝试使用其他名称。"
+
+#: unit_language.vm_rename_not_exists
+msgid "Current virtual machine name not exists."
+msgstr "当前虚拟机名称不存在。"
+
+#: unit_language.vm_rename_running
+#, object-pascal-format
+msgid "%s virtual machine is running. Stop it and try again."
+msgstr "%s 虚拟机正在运行。请将其停止后再试。"
+
+#: unit_language.vm_rename_success
+#, object-pascal-format
+msgid "%s virtual machine was renamed to %s."
+msgstr "虚拟机 %s 已重命名为 %s。"
 
 #: unit_language.vm_start_status
 #, object-pascal-format

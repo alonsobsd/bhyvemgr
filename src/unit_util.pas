@@ -1097,7 +1097,7 @@ var
 begin
   Result:=False;
 
-  RegText := TRegExpr.Create('^[a-z0-9]{1,64}$');
+  RegText := TRegExpr.Create('^[a-z0-9_-]{1,64}$');
 
   if RegText.Exec(Name) then
   begin
@@ -1728,7 +1728,10 @@ begin
     if FileExists(Directories[i]+'/bhyve_config.conf') and FileExists(Directories[i]+'/'+ExtractFileName(Directories[i])+'.conf') then
       begin
         if (ExtractFileName(Directories[i]) = VmName) then
+        begin
           Result:=False;
+          Break;
+        end;
       end;
   end;
 
