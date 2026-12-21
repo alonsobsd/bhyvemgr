@@ -22,7 +22,7 @@ jobs:
       id: test1
       uses: vmactions/freebsd-vm@v1.6.1
       with:
-        release: "15.1"
+        release: "15.2"
         arch : amd64
         usesh: true
         prepare: |
@@ -48,7 +48,7 @@ jobs:
       id: test2
       uses: vmactions/freebsd-vm@v1.6.1
       with:
-        release: "15.1"
+        release: "15.2"
         arch : aarch64
         usesh: true
         prepare: |
